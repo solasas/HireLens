@@ -1,15 +1,14 @@
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   gap: 24px;
   align-items: start;
 }
 
 .stepper {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
   padding: 20px 28px;
   border-bottom: 1px solid var(--border);
@@ -20,13 +19,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
   color: var(--text-muted);
   font-size: 15px;
 }
 
+/* Connectors stretch to fill the row and shrink before anything wraps. */
+.step + .step {
+  flex: 1 1 0;
+}
+
 .step + .step::before {
   content: "";
-  width: 40px;
+  flex: 1 1 auto;
+  min-width: 12px;
+  max-width: 64px;
   height: 1px;
   margin-right: 4px;
   background: var(--border-strong);
@@ -167,5 +174,36 @@
 @media (max-width: 1200px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.countBadge {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .stepper {
+    padding: 16px 20px;
+  }
+
+  .step {
+    font-size: 14px;
+  }
+
+  /* Only the current step is named on phones; the others keep their
+     number badge (and their name for screen readers). */
+  .step:not(.current) .stepLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 }
