@@ -46,6 +46,11 @@
   box-shadow: 0 0 0 3px var(--weak-soft);
 }
 
+.helpRow > :last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .helpRow {
   display: flex;
   justify-content: space-between;
@@ -111,6 +116,7 @@
 }
 
 .jobList {
+  container-type: inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -144,6 +150,8 @@
   min-width: 0;
 }
 
+
+
 .jobTitle {
   font-size: 16px;
 }
@@ -167,7 +175,9 @@
   }
 }
 
-@media (max-width: 640px) {
+/* Sized by the card, not the window: the list column is narrow on
+   laptops even though the window is wide. */
+@container (max-width: 560px) {
   .jobItem {
     flex-wrap: wrap;
   }
@@ -175,5 +185,16 @@
   .jobActions {
     justify-content: flex-start;
     width: 100%;
+    padding-left: 64px;
+  }
+}
+
+@container (max-width: 380px) {
+  .jobActions {
+    padding-left: 0;
+  }
+
+  .jobActions > * {
+    flex: 1 1 auto;
   }
 }
