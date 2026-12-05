@@ -14,7 +14,9 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import AppError
 from app.domain.scoring import CandidateProfile, JobProfile, score_candidate
+from app.domain.scoring.experience import is_relevant_role
 from app.models.job_description import JobDescription
 from app.repositories.candidate_repository import get_or_create_candidate
 from app.repositories.evaluation_repository import create_evaluation
@@ -31,7 +33,11 @@ from app.services.resume_extraction_service import extract_resume
 
 logger = logging.getLogger(__name__)
 
-SCORING_VERSION = "match-v1"
+# match-v2: skills include technologies listed under jobs and projects;
+# project relevance reads work experience too; experience counts only
+# roles relevant to the job; broader degree, skill-alias
+# and date recognition. Stored on every evaluation for auditability.
+SCORING_VERSION = "match-v2"
 
 
 @dataclass
@@ -68,6 +74,64 @@ def _candidate_semantic_text(extraction: ResumeExtraction) -> str:
     return "\n".join([*extraction.skills, *project_text, *experience_text])
 
 
+def _candidate_skill_pool(extraction: ResumeExtraction) -> list[str]:
+    """Skills section plus every technology named under a job or a
+    project, de-duplicated case-insensitively in first-seen order. Plenty
+    of strong resumes list their stack per role rather than (or as well
+    as) in a skills section."""
+    pool: list[str] = []
+    seen: set[str] = set()
+    sources = [
+        extraction.skills,
+        *(entry.technologies for entry in extraction.experience),
+        *(project.technologies for project in extraction.projects),
+    ]
+    for source in sources:
+        for skill in source:
+            key = skill.strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                pool.append(skill)
+    return pool
+
+
+def _candidate_work_text(extraction: ResumeExtraction) -> list[str]:
+    """What the candidate has actually worked on, for project/domain
+    relevance: projects and work experience alike."""
+    texts: list[str] = []
+    if extraction.summary:
+        texts.append(extraction.summary)
+    for project in extraction.projects:
+        texts.append(f"{project.name or ''}: {project.description or ''}".strip(": "))
+        texts.extend(project.responsibilities)
+        texts.extend(project.technologies)
+    for entry in extraction.experience:
+        texts.append(f"{entry.job_title or ''} {entry.company or ''}".strip())
+        texts.extend(entry.responsibilities)
+        texts.extend(entry.technologies)
+    return [text for text in texts if text]
+
+
+def _relevant_experience_months(
+    extraction: ResumeExtraction, job_extraction: JobExtraction
+) -> int:
+    """Months across roles that are relevant to this job (see
+    is_relevant_role). Unrelated jobs don't count toward its
+    experience requirement."""
+    job_skills = [*job_extraction.required_skills, *job_extraction.preferred_skills]
+    job_focus = [*job_extraction.domains, *job_extraction.keywords]
+    return sum(
+        entry.duration_months or 0
+        for entry in extraction.experience
+        if is_relevant_role(
+            entry.technologies,
+            [entry.job_title or "", *entry.responsibilities],
+            job_skills,
+            job_focus,
+        )
+    )
+
+
 async def _embed_job_and_candidates(
     job_extraction: JobExtraction,
     candidates: list[_ParsedCandidate],
@@ -100,8 +164,13 @@ async def evaluate_resumes_for_job(
 
     parsed_candidates: list[_ParsedCandidate] = []
     for filename, pdf_bytes in resumes:
-        parsed = parse_resume_pdf(pdf_bytes, filename=filename)
-        extraction = await extract_resume(parsed.text, llm=llm)
+        try:
+            parsed = parse_resume_pdf(pdf_bytes, filename=filename)
+            extraction = await extract_resume(parsed.text, llm=llm)
+        except AppError as exc:
+            # The batch fails as a whole; say which file caused it.
+            exc.context.setdefault("file_name", filename)
+            raise
         parsed_candidates.append(
             _ParsedCandidate(filename=filename, raw_text=parsed.text, extraction=extraction)
         )
@@ -124,20 +193,15 @@ async def evaluate_resumes_for_job(
     evaluation_ids: list[uuid.UUID] = []
     for parsed, candidate_vector in zip(parsed_candidates, candidate_vectors):
         extraction = parsed.extraction
-        candidate_months = sum(entry.duration_months or 0 for entry in extraction.experience)
+        candidate_months = _relevant_experience_months(extraction, job_extraction)
         candidate_education_text = [
             f"{entry.degree or ''} {entry.field or ''}".strip() for entry in extraction.education
         ]
-        candidate_project_text = [
-            f"{project.name or ''}: {project.description or ''}".strip()
-            for project in extraction.projects
-        ]
-
         candidate_profile = CandidateProfile(
-            skills=extraction.skills,
+            skills=_candidate_skill_pool(extraction),
             experience_months=candidate_months,
             education=candidate_education_text,
-            project_text=candidate_project_text,
+            project_text=_candidate_work_text(extraction),
             embedding=candidate_vector or None,
         )
         match = score_candidate(candidate_profile, job_profile)

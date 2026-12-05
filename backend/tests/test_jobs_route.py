@@ -28,8 +28,14 @@ async def test_extract_job_route_returns_structured_requirements() -> None:
 
 @pytest.mark.asyncio
 async def test_extract_job_route_rejects_blank_text() -> None:
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.post("/api/v1/jobs/extract", json={"text": "   "})
+    # The provider is never called for invalid input, but FastAPI still
+    # resolves the dependency, so it mustn't depend on real credentials.
+    app.dependency_overrides[get_llm_provider] = lambda: FakeLLMProvider([])
+    try:
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.post("/api/v1/jobs/extract", json={"text": "   "})
+    finally:
+        app.dependency_overrides.clear()
 
     assert response.status_code == 422

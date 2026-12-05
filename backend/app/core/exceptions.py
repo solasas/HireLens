@@ -14,9 +14,13 @@ class AppError(Exception):
 
     status_code: int = 500
 
-    def __init__(self, message: str) -> None:
+    def __init__(self, message: str, **context: str) -> None:
         super().__init__(message)
         self.message = message
+        # Extra fields merged into the JSON error body next to "detail",
+        # e.g. {"file_name": "resume.pdf"} so a client can say which
+        # upload in a batch failed. Never put secrets here.
+        self.context: dict[str, str] = dict(context)
 
 
 class ServiceUnavailableError(AppError):

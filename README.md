@@ -215,9 +215,8 @@ cp .env.example .env
 
 In `.env`:
 - `GEMINI_API_KEY` must be set to a real key.
-- `LLM_PROVIDER` and `EMBEDDING_PROVIDER` must both be set to `gemini`
-  (they default to `openai` in the template, which isn't implemented yet —
-  see [Known limitations](#known-limitations)).
+- `LLM_PROVIDER` and `EMBEDDING_PROVIDER` default to `gemini`, the only
+  implemented provider (see [Known limitations](#known-limitations)).
 - `POSTGRES_PASSWORD` should be changed from the placeholder.
 
 ```bash
@@ -452,6 +451,10 @@ error otherwise.
   — a single failed candidate (rate limit, network blip) fails the whole
   batch, and nothing is persisted until the end, so already-made LLM/
   embedding calls for that batch are wasted on retry.
+- **Re-scoring replaces, it doesn't append.** Only a candidate's latest
+  evaluation per job counts toward rankings and the dashboard. Evaluations
+  made before scoring version `match-v2` keep their old scores until the
+  resume is uploaded again.
 - **No authentication** on any endpoint.
 - **No durable file storage** for uploaded PDFs — only the extracted text
   and structured data are kept; the original file isn't stored.

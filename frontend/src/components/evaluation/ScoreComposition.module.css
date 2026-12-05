@@ -1,0 +1,63 @@
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.segment {
+  flex-basis: 0;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.tone0 {
+  background: var(--cobalt);
+}
+
+.tone1 {
+  background: #444444;
+}
+
+.tone2 {
+  background: #7a7a7a;
+}
+
+.tone3 {
+  background: #a5a5a5;
+}
+
+.tone4 {
+  background: #d4d4d4;
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.label {
+  flex: 1;
+}
+
+.note {
+  margin-top: 22px;
+  color: var(--text-muted);
+  font-size: 14px;
+}

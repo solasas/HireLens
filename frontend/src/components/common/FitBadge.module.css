@@ -1,34 +1,54 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.25rem 0.7rem;
+  gap: 7px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
-  border: 1px solid transparent;
 }
 
-.success {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-  border-color: rgba(23, 145, 92, 0.18);
+.lg {
+  padding: 6px 13px;
+  font-size: 14px;
 }
 
-.warning {
-  background: var(--color-warning-soft);
-  color: var(--color-warning);
-  border-color: rgba(179, 118, 10, 0.18);
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.danger {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  border-color: rgba(209, 72, 61, 0.18);
+.strong {
+  background: var(--strong-soft);
+  color: var(--strong-text);
+}
+
+.strong .dot {
+  background: var(--strong);
+}
+
+.moderate {
+  background: var(--moderate-soft);
+  color: var(--moderate-text);
+}
+
+.moderate .dot {
+  background: var(--moderate);
+}
+
+.weak {
+  background: var(--weak-soft);
+  color: var(--weak-text);
+}
+
+.weak .dot {
+  background: var(--weak);
 }
 
 .neutral {
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
-  border-color: var(--color-border);
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }

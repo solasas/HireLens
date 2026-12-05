@@ -1,0 +1,171 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 24px;
+  align-items: start;
+}
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.step + .step::before {
+  content: "";
+  width: 40px;
+  height: 1px;
+  margin-right: 4px;
+  background: var(--border-strong);
+}
+
+.stepBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.current .stepBadge {
+  background: var(--cobalt);
+  color: #ffffff;
+}
+
+.done {
+  color: var(--ink);
+}
+
+.done .stepBadge {
+  background: var(--strong-soft);
+  color: var(--strong-text);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+}
+
+.progress {
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--cobalt-soft);
+}
+
+.progressText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.progressTrack {
+  position: relative;
+  height: 6px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(36, 71, 214, 0.15);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cobalt);
+  transition: width 0.2s var(--ease);
+}
+
+.indeterminate {
+  width: 35%;
+  animation: slide 1.3s ease-in-out infinite;
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.progressNote {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 28px 28px;
+}
+
+.footerNote {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.footerNote svg {
+  flex-shrink: 0;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: #ececec;
+  color: var(--graphite);
+  font-size: 15px;
+}
+
+.tips strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -36,12 +36,13 @@ class Settings(BaseSettings):
     postgres_require_ssl: bool = False
     db_echo: bool = False
 
-    llm_provider: Literal["openai", "gemini"] = "openai"
+    # Gemini is the only implemented provider, so it is the default.
+    llm_provider: Literal["openai", "gemini"] = "gemini"
     openai_api_key: str | None = None
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.6-flash"
 
-    embedding_provider: Literal["openai", "gemini"] = "openai"
+    embedding_provider: Literal["openai", "gemini"] = "gemini"
     gemini_embedding_model: str = "gemini-embedding-2"
 
     @property

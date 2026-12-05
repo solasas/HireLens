@@ -1,49 +1,46 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "../api/client";
+import { getErrorInfo } from "../api/client";
 
 /**
  * Runs an async function on mount (and whenever `deps` changes),
- * exposing { data, error, isLoading, refetch }. Every page's
- * loading/error state comes from this one hook instead of each page
- * re-implementing the same three useState calls.
+ * exposing { data, error, isLoading, refetch }.
  *
- * Guards against setting state after unmount (e.g. a slow request
- * outliving a fast page navigation) with a ref-based cancellation flag.
+ * `error` is the normalised object from getErrorInfo
+ * ({ status, title, message, fieldErrors }), so pages can branch on
+ * status (e.g. render a not-found state on 404) without touching axios.
+ *
+ * A ref-based flag ignores results that arrive after unmount or after a
+ * newer run started.
  */
 export function useAsync(asyncFn, deps = []) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const cancelledRef = useRef(false);
+  const runIdRef = useRef(0);
 
   const run = useCallback(() => {
-    cancelledRef.current = false;
+    const runId = ++runIdRef.current;
     setIsLoading(true);
     setError(null);
     asyncFn()
       .then((result) => {
-        if (!cancelledRef.current) {
-          setData(result);
-        }
+        if (runIdRef.current === runId) setData(result);
       })
       .catch((err) => {
-        if (!cancelledRef.current) {
-          setError(getErrorMessage(err));
-        }
+        if (runIdRef.current === runId) setError(getErrorInfo(err));
       })
       .finally(() => {
-        if (!cancelledRef.current) {
-          setIsLoading(false);
-        }
+        if (runIdRef.current === runId) setIsLoading(false);
       });
-
-    return () => {
-      cancelledRef.current = true;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  useEffect(() => run(), [run]);
+  useEffect(() => {
+    run();
+    return () => {
+      runIdRef.current += 1;
+    };
+  }, [run]);
 
   return { data, error, isLoading, refetch: run };
 }

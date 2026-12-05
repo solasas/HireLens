@@ -33,3 +33,4 @@ export async function getCandidateRanking(jobId, { page = 1, pageSize = 20 } = {
   });
   return response.data;
 }
+

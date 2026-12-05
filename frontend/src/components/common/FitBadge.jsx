@@ -1,12 +1,13 @@
+import { fitTone } from "../../lib/scoring";
 import styles from "./FitBadge.module.css";
 
-const VARIANT_BY_FIT_LEVEL = {
-  "Strong Fit": "success",
-  "Moderate Fit": "warning",
-  "Weak Fit": "danger",
-};
-
-export function FitBadge({ fitLevel }) {
-  const variant = VARIANT_BY_FIT_LEVEL[fitLevel] || "neutral";
-  return <span className={`${styles.badge} ${styles[variant]}`}>{fitLevel}</span>;
+export function FitBadge({ fitLevel, size = "md" }) {
+  if (!fitLevel) return null;
+  const tone = fitTone(fitLevel);
+  return (
+    <span className={`${styles.badge} ${styles[tone]} ${size === "lg" ? styles.lg : ""}`}>
+      <span className={styles.dot} aria-hidden="true" />
+      {fitLevel}
+    </span>
+  );
 }
