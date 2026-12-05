@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { getHealth } from "../../api/health";
 import { useJobs } from "../../context/JobsContext";
 import { useAsync } from "../../hooks/useAsync";
@@ -19,6 +19,9 @@ function linkClass({ isActive }) {
 export function Sidebar() {
   const { jobs } = useJobs();
   const recentJobs = (jobs ?? []).slice(0, RECENT_JOBS_LIMIT);
+  // A job stays highlighted on all of its pages (upload, results,
+  // candidate), not only on its ranking.
+  const { pathname } = useLocation();
 
   return (
     <aside className={styles.sidebar}>
@@ -44,13 +47,20 @@ export function Sidebar() {
             <NavLink
               key={job.job_id}
               to={`/jobs/${job.job_id}/ranking`}
-              className={({ isActive }) =>
-                isActive ? `${styles.jobLink} ${styles.jobActive}` : styles.jobLink
+              className={
+                pathname.startsWith(`/jobs/${job.job_id}/`)
+                  ? `${styles.jobLink} ${styles.jobActive}`
+                  : styles.jobLink
               }
               title={job.title}
             >
               <span className={styles.jobTitle}>{job.title}</span>
-              <span className={`${styles.count} mono`}>{job.candidate_count}</span>
+              <span className={`${styles.count} mono`}>
+                {job.candidate_count}
+                <span className="visually-hidden">
+                  {job.candidate_count === 1 ? " candidate" : " candidates"}
+                </span>
+              </span>
             </NavLink>
           ))}
         </nav>

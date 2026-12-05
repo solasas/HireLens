@@ -191,7 +191,7 @@ export function JobDescriptionPage() {
                     <h3 className={styles.jobTitle}>{job.title}</h3>
                     <p className={styles.jobMeta}>
                       Created {formatDate(job.created_at)} ·{" "}
-                      {pluralize(job.candidate_count, "evaluation")}
+                      {pluralize(job.candidate_count, "candidate")}
                     </p>
                   </div>
                   <div className={styles.jobActions}>
