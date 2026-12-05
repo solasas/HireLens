@@ -168,7 +168,7 @@ export function CandidateDetailsPage() {
         <Card title="Skills" subtitle="Compared with the job's requirements">
           <SkillGroup
             title="Required, matched"
-            count={`${evaluation.matched_skills.length} / ${requiredTotal}`}
+            count={requiredTotal > 0 ? `${evaluation.matched_skills.length} / ${requiredTotal}` : null}
             skills={evaluation.matched_skills}
             variant="matched"
             emptyText={requiredTotal === 0 ? "The job lists no required skills." : "None matched."}
@@ -183,9 +183,11 @@ export function CandidateDetailsPage() {
           <SkillGroup
             title="Nice to have, matched"
             count={
-              preferredTotal != null
-                ? `${evaluation.matched_preferred_skills.length} / ${preferredTotal}`
-                : evaluation.matched_preferred_skills.length
+              preferredTotal === 0
+                ? null
+                : preferredTotal != null
+                  ? `${evaluation.matched_preferred_skills.length} / ${preferredTotal}`
+                  : evaluation.matched_preferred_skills.length
             }
             skills={evaluation.matched_preferred_skills}
             variant="preferred"
@@ -251,7 +253,8 @@ function SkillGroup({ title, count, skills, variant, emptyText }) {
   return (
     <div className={styles.skillGroup}>
       <h3 className={styles.skillTitle}>
-        {title} <span className={`${styles.skillCount} mono`}>{count}</span>
+        {title}{" "}
+        {count != null && <span className={`${styles.skillCount} mono`}>{count}</span>}
       </h3>
       {skills.length > 0 ? (
         <ChipList>

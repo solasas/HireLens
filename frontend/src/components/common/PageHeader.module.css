@@ -76,3 +76,15 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* On phones the buttons share the full width instead of stacking at
+   mismatched widths. */
+@media (max-width: 640px) {
+  .actions {
+    width: 100%;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

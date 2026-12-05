@@ -19,7 +19,7 @@ export function Card({
     <Tag className={`${styles.card} ${className}`}>
       {hasHeader && (
         <header className={`${styles.header} ${flush ? styles.headerDivided : ""}`}>
-          <div>
+          <div className={styles.heading}>
             {title && <h2 className={styles.title}>{title}</h2>}
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>

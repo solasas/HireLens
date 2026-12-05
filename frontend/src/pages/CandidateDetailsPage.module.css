@@ -9,20 +9,27 @@
 
 .topGrid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 24px;
   margin-bottom: 24px;
 }
 
 .scoreCard {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 32px;
+  gap: 24px 28px;
   height: 100%;
-  padding: 32px 36px !important;
+  padding: 28px !important;
+}
+
+.scoreCard > :first-child {
+  flex-shrink: 0;
 }
 
 .scoreText {
+  flex: 1 1 140px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -57,6 +64,8 @@
 }
 
 .aiTag {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -68,7 +77,7 @@
 }
 
 .recommendationText {
-  font-size: 21px;
+  font-size: clamp(17px, 1.1vw + 6px, 21px);
   line-height: 1.5;
   letter-spacing: -0.01em;
 }
@@ -230,8 +239,7 @@
 }
 
 @media (max-width: 640px) {
-  .scoreCard {
-    flex-direction: column;
-    align-items: flex-start;
+  .recommendation {
+    padding: 24px;
   }
 }

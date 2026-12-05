@@ -117,7 +117,13 @@ export function EvaluationResultsPage() {
         {stats.map((stat) => (
           <div key={stat.label} className={styles.stat}>
             <dt>{stat.label}</dt>
-            <dd className={`mono ${stat.tone ? styles[stat.tone] : ""}`}>{stat.value}</dd>
+            <dd
+              className={`mono ${stat.tone && stat.value !== 0 ? styles[stat.tone] : ""} ${
+                stat.value === 0 ? styles.zero : ""
+              }`}
+            >
+              {stat.value}
+            </dd>
           </div>
         ))}
       </dl>

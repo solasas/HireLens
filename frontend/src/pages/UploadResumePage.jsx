@@ -140,7 +140,7 @@ export function UploadResumePage() {
         actions={
           evaluationCount > 0 && (
             <Button variant="secondary" to={`/jobs/${jobId}/ranking`}>
-              View ranking ·<span className="mono">{evaluationCount}</span>
+              View ranking <span className={`${styles.countBadge} mono`}>{evaluationCount}</span>
             </Button>
           )
         }
@@ -160,7 +160,7 @@ export function UploadResumePage() {
                   <span className={styles.stepBadge}>
                     {state === "done" ? <Icon name="check" size={14} strokeWidth={2.5} /> : index + 1}
                   </span>
-                  {label}
+                  <span className={styles.stepLabel}>{label}</span>
                 </li>
               );
             })}
