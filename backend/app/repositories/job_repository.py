@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.evaluation import Evaluation
 from app.models.job_description import JobDescription
+from app.repositories.evaluation_repository import current_evaluation_ids
 from app.schemas.job_extraction import JobExtraction
 
 
@@ -51,7 +52,12 @@ async def list_jobs(session: AsyncSession) -> list[JobSummaryRow]:
             JobDescription.created_at,
             func.count(Evaluation.id).label("candidate_count"),
         )
-        .outerjoin(Evaluation, Evaluation.job_description_id == JobDescription.id)
+        # Count current evaluations only: one per candidate.
+        .outerjoin(
+            Evaluation,
+            (Evaluation.job_description_id == JobDescription.id)
+            & Evaluation.id.in_(current_evaluation_ids()),
+        )
         .group_by(JobDescription.id)
         .order_by(JobDescription.created_at.desc())
     )

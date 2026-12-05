@@ -10,9 +10,17 @@ shouldn't erase real information.
 
 from datetime import date, datetime
 
-_ONGOING_TOKENS = {"present", "current", "now", "ongoing", "till date", "to date"}
+_ONGOING_TOKENS = {
+    "present", "current", "currently", "now", "ongoing", "till date", "to date",
+    "till now", "today", "date", "presently",
+}
 
-_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m", "%Y/%m", "%m/%Y", "%B %Y", "%b %Y", "%Y")
+_DATE_FORMATS = (
+    "%Y-%m-%d", "%Y-%m", "%Y/%m", "%m/%Y", "%m-%Y", "%m.%Y", "%B %Y", "%b %Y", "%b %y", "%Y",
+)
+
+# "Sept 2020" is common but strptime only knows "Sep".
+_MONTH_FIXES = {"sept": "sep"}
 
 
 def parse_flexible_date(value: str | None) -> date | None:
@@ -23,6 +31,12 @@ def parse_flexible_date(value: str | None) -> date | None:
     cleaned = value.strip()
     if not cleaned:
         return None
+    if cleaned[0].isalpha():
+        # "Jun. 2020", "June, 2020", "Sept 2020", "Jun '20" -> "Jun 2020" / "Jun 20".
+        # Only for month-name dates: "06.2020" keeps its dot for "%m.%Y".
+        words = cleaned.replace("’", " ").replace("'", " ").replace(",", " ").replace(".", " ").split()
+        words[0] = _MONTH_FIXES.get(words[0].lower(), words[0])
+        cleaned = " ".join(words)
     for fmt in _DATE_FORMATS:
         try:
             parsed = datetime.strptime(cleaned, fmt)

@@ -1,0 +1,179 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 28px 14px 18px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  overflow-y: auto;
+}
+
+.brand {
+  padding: 0 8px;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.brand:hover {
+  color: #ffffff;
+}
+
+.brand span {
+  color: var(--cobalt-light);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 40px;
+}
+
+.recent {
+  margin-top: 32px;
+}
+
+.sectionLabel {
+  margin-bottom: 8px;
+  padding: 0 10px;
+  color: var(--sidebar-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.link,
+.jobLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--sidebar-text);
+  font-size: 15px;
+}
+
+.link:hover,
+.jobLink:hover {
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.linkLabel {
+  flex: 1;
+}
+
+.activeDot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cobalt-light);
+}
+
+.active {
+  background: var(--sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.active .activeDot {
+  display: block;
+}
+
+.jobLink {
+  justify-content: space-between;
+  font-size: 14.5px;
+}
+
+.jobTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jobActive {
+  background: var(--sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.count {
+  flex-shrink: 0;
+  min-width: 26px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #2c2c2c;
+  color: #cfcfcf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.statusLabel {
+  flex: 1;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sidebar-muted);
+}
+
+.up {
+  background: #2fc77a;
+  box-shadow: 0 0 0 3px rgba(47, 199, 122, 0.18);
+}
+
+.degraded {
+  background: var(--moderate);
+}
+
+.down {
+  background: var(--weak);
+}
+
+.version {
+  color: var(--sidebar-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    padding: 14px 16px;
+  }
+
+  .section {
+    flex-direction: row;
+    margin-top: 0;
+  }
+
+  .sectionLabel,
+  .recent,
+  .status {
+    display: none;
+  }
+}

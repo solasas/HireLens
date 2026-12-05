@@ -1,4 +1,4 @@
-from app.domain.scoring.skills import canonical_skill, match_skills, skills_match
+from app.domain.scoring.skills import canonical_skill, match_skills, mentions_skill, skills_match
 
 
 def test_canonical_skill_applies_known_aliases() -> None:
@@ -77,3 +77,39 @@ def test_match_skills_with_nothing_matched_scores_zero() -> None:
 
     assert result.score == 0.0
     assert result.missing_required == ["Python"]
+
+
+def test_skills_match_common_phrasings_of_the_same_skill() -> None:
+    assert skills_match("REST APIs", "RESTful APIs") is True
+    assert skills_match("AWS", "Amazon Web Services (AWS)") is True
+    assert skills_match("AWS", "Amazon Web Services") is True
+    assert skills_match("Python", "Python 3.11") is True
+    assert skills_match("Strong proficiency in Python", "Python") is True
+    assert skills_match("3+ years of Python", "Python") is True
+    assert skills_match("GraphQL", "GraphQL APIs") is True
+    assert skills_match("Django", "Django framework") is True
+    assert skills_match("Kubernetes", "K8s") is True
+    assert skills_match("Go", "Golang") is True
+    assert skills_match("CI/CD", "CI/CD pipelines") is True
+    assert skills_match("Excel", "Microsoft Excel") is True
+
+
+def test_skills_match_reads_items_inside_a_parenthetical() -> None:
+    assert skills_match("S3", "AWS (EC2, S3, Lambda)") is True
+    assert skills_match("EC2", "AWS (EC2, S3)") is True
+
+
+def test_broader_matching_still_keeps_different_technologies_apart() -> None:
+    assert skills_match("React", "React Native") is False
+    assert skills_match("Spring", "Spring Boot") is False
+    assert skills_match("SQL", "SQL Server") is False
+    assert skills_match("SQL", "PostgreSQL") is False
+    assert skills_match("AWS", "Azure") is False
+    assert skills_match("Git", "GitHub") is False
+
+
+def test_mentions_skill_finds_a_skill_in_free_text() -> None:
+    assert mentions_skill("REST APIs", "Built RESTful services and REST APIs in Django") is True
+    assert mentions_skill("Python", "Wrote data pipelines in Python and SQL") is True
+    assert mentions_skill("AWS", "Deployed services on AWS ECS") is True
+    assert mentions_skill("Java", "Built a JavaScript dashboard") is False

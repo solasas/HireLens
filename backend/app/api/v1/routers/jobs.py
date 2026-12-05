@@ -5,7 +5,7 @@ from fastapi import APIRouter, File, Query, UploadFile, status
 
 from app.api.deps import DbSession, EmbeddingProviderDep, LLMProviderDep
 from app.api.upload import read_bounded
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import AppError, NotFoundError
 from app.repositories.evaluation_repository import list_ranked_evaluations
 from app.repositories.job_repository import create_job, get_job, list_jobs
 from app.schemas.job import (
@@ -101,8 +101,13 @@ async def evaluate_candidates_route(
 
     resumes: list[tuple[str, bytes]] = []
     for file in files:
-        file_bytes = await read_bounded(file, MAX_FILE_SIZE_BYTES)
-        resumes.append((file.filename or "upload.pdf", file_bytes))
+        filename = file.filename or "upload.pdf"
+        try:
+            file_bytes = await read_bounded(file, MAX_FILE_SIZE_BYTES)
+        except AppError as exc:
+            exc.context.setdefault("file_name", filename)
+            raise
+        resumes.append((filename, file_bytes))
 
     evaluation_ids = await evaluate_resumes_for_job(
         db, job, resumes, llm=llm, embedding_provider=embedding_provider
@@ -138,6 +143,7 @@ async def rank_candidates_route(
             name=row.candidate_name,
             score=row.score,
             fit_level=row.fit_level,
+            evaluation_count=row.evaluation_count,
         )
         for index, row in enumerate(rows)
     ]

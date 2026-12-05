@@ -60,6 +60,9 @@ class EvaluationDetail(BaseModel):
     candidate_name: str
     job_id: uuid.UUID
     job_title: str
+    # Position in the job's ranking (same order as GET /jobs/{id}/candidates).
+    rank: int | None = None
+    rank_total: int | None = None
     score: float
     fit_level: str
     score_breakdown: ScoreBreakdown

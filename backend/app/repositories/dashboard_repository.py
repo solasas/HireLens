@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.candidate import Candidate
 from app.models.evaluation import Evaluation
 from app.models.job_description import JobDescription
+from app.repositories.evaluation_repository import current_evaluation_ids
 
 RECENT_EVALUATIONS_LIMIT = 10
 STRONG_FIT_LABEL = "Strong Fit"
@@ -35,12 +36,17 @@ class DashboardStatsRow:
 async def get_dashboard_stats(session: AsyncSession) -> DashboardStatsRow:
     candidate_count = (await session.execute(select(func.count(Candidate.id)))).scalar_one()
 
-    average_score = (await session.execute(select(func.avg(Evaluation.overall_score)))).scalar_one()
+    # Figures use each candidate's current evaluation per job, not history.
+    is_current = Evaluation.id.in_(current_evaluation_ids())
+
+    average_score = (
+        await session.execute(select(func.avg(Evaluation.overall_score)).where(is_current))
+    ).scalar_one()
 
     strong_match_count = (
         await session.execute(
             select(func.count(Evaluation.id)).where(
-                Evaluation.llm_explanation["fit_level"].astext == STRONG_FIT_LABEL
+                is_current, Evaluation.llm_explanation["fit_level"].astext == STRONG_FIT_LABEL
             )
         )
     ).scalar_one()
@@ -57,6 +63,7 @@ async def get_dashboard_stats(session: AsyncSession) -> DashboardStatsRow:
         )
         .join(Candidate, Candidate.id == Evaluation.candidate_id)
         .join(JobDescription, JobDescription.id == Evaluation.job_description_id)
+        .where(is_current)
         .order_by(Evaluation.created_at.desc())
         .limit(RECENT_EVALUATIONS_LIMIT)
     )

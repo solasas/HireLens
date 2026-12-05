@@ -1,0 +1,57 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.warning {
+  background: #fdf6e7;
+  border-color: #f3d79b;
+  color: var(--moderate-text);
+}
+
+.danger {
+  background: var(--weak-soft);
+  border-color: #f5c2bd;
+  color: var(--weak-text);
+}
+
+.danger .title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.info {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

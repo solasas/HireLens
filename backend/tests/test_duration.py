@@ -34,3 +34,17 @@ def test_compute_duration_months_returns_none_when_start_is_unparseable() -> Non
 
 def test_compute_duration_months_returns_none_when_end_is_unparseable() -> None:
     assert compute_duration_months("2020", "whenever it ended") is None
+
+
+def test_parse_flexible_date_handles_punctuated_and_abbreviated_months() -> None:
+    assert parse_flexible_date("Jun. 2020").isoformat() == "2020-06-01"
+    assert parse_flexible_date("June, 2020").isoformat() == "2020-06-01"
+    assert parse_flexible_date("Sept 2021").isoformat() == "2021-09-01"
+    assert parse_flexible_date("Jan '21").isoformat() == "2021-01-01"
+    assert parse_flexible_date("06.2020").isoformat() == "2020-06-01"
+    assert parse_flexible_date("06-2020").isoformat() == "2020-06-01"
+
+
+def test_more_ongoing_markers_count_as_today() -> None:
+    assert compute_duration_months("Jan 2020", "Till now") is not None
+    assert compute_duration_months("Jan 2020", "Currently") is not None

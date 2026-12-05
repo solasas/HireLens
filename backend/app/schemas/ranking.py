@@ -10,6 +10,8 @@ class RankedCandidate(BaseModel):
     name: str
     score: float
     fit_level: str
+    # How many times this candidate has been evaluated for this job.
+    evaluation_count: int = 1
 
 
 class JobCandidateRanking(BaseModel):

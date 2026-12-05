@@ -1,109 +1,48 @@
 .dropzone {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 2.5rem 1.5rem;
-  border: 1.5px dashed var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-bg-alt);
-  cursor: pointer;
+  padding: 48px 24px 40px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: #fcfcfc;
   text-align: center;
 }
 
-.dropzone:hover {
-  border-color: var(--color-accent-light);
-  background: var(--color-accent-soft);
+.active {
+  border-color: var(--cobalt);
+  background: var(--cobalt-soft);
 }
 
-.dropzone.active {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  box-shadow: 0 0 0 4px rgba(91, 91, 245, 0.1);
-}
-
-.dropzone.disabled {
-  cursor: not-allowed;
+.disabled {
   opacity: 0.6;
 }
 
-.dropzone.disabled:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-bg-alt);
-}
-
-.instructions {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-.hiddenInput {
-  display: none;
-}
-
-.fileList {
-  list-style: none;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.fileItem {
-  display: flex;
+.icon {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.55rem 0.85rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
 }
 
-.fileName {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fileSize {
-  color: var(--color-text-faint);
-}
-
-.removeButton {
-  background: none;
-  border: none;
-  color: var(--color-danger);
-  cursor: pointer;
-  font-size: 0.8rem;
+.title {
+  margin-top: 20px;
+  font-size: 17px;
   font-weight: 600;
-  padding: 0.15rem 0.4rem;
 }
 
-.progressWrap {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.or {
+  margin: 10px 0 14px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
-.progressTrack {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--color-bg-alt);
-  overflow: hidden;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--gradient-accent);
-  border-radius: 999px;
-  transition: width 0.2s ease;
-}
-
-.progressLabel {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+.hint {
+  margin-top: 22px;
+  color: var(--text-muted);
+  font-size: 14px;
 }

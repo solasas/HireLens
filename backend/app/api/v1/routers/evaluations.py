@@ -5,7 +5,11 @@ from fastapi import APIRouter, status
 
 from app.api.deps import DbSession
 from app.core.exceptions import NotFoundError
-from app.repositories.evaluation_repository import delete_evaluation, get_evaluation_detail
+from app.repositories.evaluation_repository import (
+    delete_evaluation,
+    get_evaluation_detail,
+    get_evaluation_rank,
+)
 from app.schemas.evaluation import EvaluationDetail, ScoreBreakdown
 
 logger = logging.getLogger(__name__)
@@ -19,12 +23,17 @@ async def get_evaluation_route(evaluation_id: uuid.UUID, db: DbSession) -> Evalu
         raise NotFoundError(f"Evaluation {evaluation_id} was not found.")
 
     explanation = row.llm_explanation
+    rank = await get_evaluation_rank(
+        db, job_description_id=row.job_id, evaluation_id=row.evaluation_id
+    )
     return EvaluationDetail(
         evaluation_id=row.evaluation_id,
         candidate_id=row.candidate_id,
         candidate_name=row.candidate_name,
         job_id=row.job_id,
         job_title=row.job_title,
+        rank=rank[0] if rank else None,
+        rank_total=rank[1] if rank else None,
         score=row.overall_score,
         fit_level=explanation.get("fit_level", ""),
         score_breakdown=ScoreBreakdown(

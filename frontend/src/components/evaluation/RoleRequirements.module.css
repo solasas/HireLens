@@ -1,0 +1,44 @@
+.group + .group {
+  margin-top: 22px;
+}
+
+.groupTitle {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.facts:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.fact dt {
+  color: var(--text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 14px;
+}
