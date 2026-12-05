@@ -40,6 +40,11 @@
   line-height: 1.1;
 }
 
+/* A zero count is not a result, so it isn't coloured as one. */
+.stat .zero {
+  color: var(--text-faint);
+}
+
 .stat .strong {
   color: var(--strong-text);
 }
