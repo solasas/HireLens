@@ -59,6 +59,13 @@ body,
   min-height: 100%;
 }
 
+/* The app shell scrolls its content area, not the page; stop the
+   page-level bounce too. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   background: var(--paper);
